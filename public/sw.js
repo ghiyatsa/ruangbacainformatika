@@ -1,6 +1,5 @@
-const CACHE_NAME = 'ruangbaca-cache-v2';
+const CACHE_NAME = 'ruangbaca-cache-v3';
 const ASSETS_TO_CACHE = [
-    '/',
     '/manifest.json',
     '/favicon-32x32.png',
     '/android-chrome-192x192.png',
@@ -48,10 +47,15 @@ self.addEventListener('fetch', (event) => {
     // Network-first: the app is server-rendered, so stale HTML/JS would
     // hide new deployments. Always try the network, fall back to cache
     // only when offline.
+    //
+    // HTML hasil navigasi TIDAK pernah disimpan: halaman bergantung sesi dan
+    // di komputer bersama cache bisa menampilkan data pengguna sebelumnya.
+    const isNavigation = event.request.mode === 'navigate';
+
     event.respondWith(
         fetch(event.request)
             .then((response) => {
-                if (response && response.status === 200 && response.type === 'basic') {
+                if (!isNavigation && response && response.status === 200 && response.type === 'basic') {
                     const responseToCache = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
                         cache.put(event.request, responseToCache);
