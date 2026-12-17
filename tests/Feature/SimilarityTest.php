@@ -361,6 +361,9 @@ it('sync and delete jobs invalidate the similarity check cache version', functio
 
 it('auto dispatch runs inline when queue driver is sync (no worker)', function () {
     Queue::fake();
+    // Job berjalan inline di test, jadi API Similarity harus di-fake agar tidak
+    // memanggil server sungguhan (dulu menggantung saat internet mati).
+    Http::fake();
     config()->set('services.similarity_api.dispatch', 'auto');
     config()->set('queue.default', 'sync');
 
@@ -369,10 +372,13 @@ it('auto dispatch runs inline when queue driver is sync (no worker)', function (
 
     // Tanpa worker, job harus dijalankan inline; tidak boleh masuk queue.
     Queue::assertNotPushed(SyncSkripsiToSimilarity::class);
+    expect(SimilaritySyncStatus::query()->where('syncable_id', $skripsi->id)->value('status'))
+        ->toBe(SimilaritySyncStatus::STATUS_SYNCED);
 });
 
 it('auto dispatch runs inline when queue connection is empty', function () {
     Queue::fake();
+    Http::fake();
     config()->set('services.similarity_api.dispatch', 'auto');
     config()->set('queue.default', '');
 
@@ -380,10 +386,13 @@ it('auto dispatch runs inline when queue connection is empty', function () {
     app(SimilaritySyncDispatcher::class)->dispatchUpsert($skripsi->id);
 
     Queue::assertNotPushed(SyncSkripsiToSimilarity::class);
+    expect(SimilaritySyncStatus::query()->where('syncable_id', $skripsi->id)->value('status'))
+        ->toBe(SimilaritySyncStatus::STATUS_SYNCED);
 });
 
 it('explicit sync dispatch wins over a database queue connection', function () {
     Queue::fake();
+    Http::fake();
     config()->set('services.similarity_api.dispatch', 'sync');
     config()->set('queue.default', 'database');
 
@@ -391,6 +400,8 @@ it('explicit sync dispatch wins over a database queue connection', function () {
     app(SimilaritySyncDispatcher::class)->dispatchUpsert($skripsi->id);
 
     Queue::assertNotPushed(SyncSkripsiToSimilarity::class);
+    expect(SimilaritySyncStatus::query()->where('syncable_id', $skripsi->id)->value('status'))
+        ->toBe(SimilaritySyncStatus::STATUS_SYNCED);
 });
 
 it('explicit queued dispatch still pushes to the queue', function () {

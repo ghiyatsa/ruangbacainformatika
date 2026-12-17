@@ -29,7 +29,10 @@ class KioskNetworkGuard
         $allowedNetworks = $this->allowedNetworks();
 
         if ($allowedNetworks === []) {
-            return true;
+            // Fail-open hanya untuk lingkungan lokal/testing. Di produksi
+            // allowlist wajib diisi: tanpa itu API kiosk hanya bergantung
+            // pada API key bersama yang permanen.
+            return ! app()->isProduction();
         }
 
         $ipAddress = $request->ip();

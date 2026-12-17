@@ -98,9 +98,9 @@ export default defineConfig(({ command, isSsrBuild }) => ({
             ],
         }),
         inertia({
-            // SSR diaktifkan via env VITE_SSR=true (Production 2 only).
-            // Production 1 tidak support SSR — biarkan false atau hapus var ini dari .env.
-            ssr: process.env.VITE_SSR === 'true',
+            // SSR build (`vite build --ssr`) terdeteksi lewat isSsrBuild;
+            // tidak perlu lagi env VITE_SSR yang hanya jalan di shell POSIX.
+            ssr: isSsrBuild,
         }),
         react(),
         babel({

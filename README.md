@@ -1,7 +1,7 @@
 # 📖 Ruang Baca Informatika
 
 [![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=for-the-badge&logo=laravel)](https://laravel.com)
-[![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php)](https://php.net)
+[![PHP](https://img.shields.io/badge/PHP-8.4.1-777BB4?style=for-the-badge&logo=php)](https://php.net)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://react.dev)
 [![Inertia.js](https://img.shields.io/badge/Inertia.js-v3-9553E9?style=for-the-badge&logo=inertia)](https://inertiajs.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
@@ -17,7 +17,7 @@ Aplikasi ini dirancang dengan arsitektur modern untuk mendukung kebutuhan akadem
 
 - **🔍 Katalog Publik & Pencarian Pintar**: Modul pencarian cepat dan komprehensif untuk buku cetak dan karya ilmiah (Skripsi, Tesis, Laporan Magang).
 - **🔑 Google Authentication & Single Sign-On**: Registrasi dan login aman menggunakan Google Account terverifikasi.
-- **📱 Layanan Mandiri (Self-Service Kiosk)**: aplikasi desktop (Rust) untuk perangkat fisik di perpustakaan, terhubung ke API `/api/kiosk/*`.
+- **📱 Layanan Mandiri (Self-Service Kiosk)**: aplikasi desktop ([ruangbaca-kiosk](../ruangbaca-kiosk), Rust + egui) untuk perangkat fisik di perpustakaan, terhubung ke API `/api/kiosk/*`.
   - Pencatatan buku kunjungan harian pengunjung.
   - Klaim dan cetak kartu anggota.
   - Peminjaman dan pengembalian mandiri berbasis pemindaian QR Code.
@@ -37,7 +37,7 @@ Berikut adalah kombinasi teknologi premium yang digunakan dalam proyek ini:
 | Komponen | Teknologi | Keterangan |
 | :--- | :--- | :--- |
 | **Backend Framework** | Laravel 13 | Framework PHP modern untuk backend & routing aman |
-| **Bahasa Backend** | PHP 8.4 | Dukungan pengetikan statis, constructor promotion, & efisiensi memori |
+| **Bahasa Backend** | PHP 8.4.1+ | Dukungan pengetikan statis, constructor promotion, & efisiensi memori |
 | **Frontend Framework** | React 19 + TypeScript | Library UI dinamis dengan pengetikan aman (static typing) |
 | **Glue Layer** | Inertia.js v3 | Menghubungkan Laravel & React tanpa kerumitan REST API tradisional |
 | **Styling Engine** | Tailwind CSS v4 | Utilitas CSS modern super cepat dengan performa optimal |
@@ -58,7 +58,7 @@ Untuk memastikan kelancaran pengembangan, harap pahami beberapa aturan alur bisn
    - Melakukan verifikasi nomor WhatsApp menggunakan OTP.
    - Mendapatkan persetujuan (approval) dari admin/petugas.
    - Memiliki role `member`.
-3. **Modus Kiosk**: Layanan Kiosk dirancang untuk perangkat fisik di perpustakaan. Kiosk dilindungi oleh pembatasan Subnet IP (Allowlist) dan API key bersama (`X-Kiosk-Api-Key`) untuk mencegah akses tidak sah. Aplikasi kiosk (Rust) **tidak** menampilkan layar PIN — API key bersifat permanen sampai dirotasi/dicabut dari server. Layanan ini mencakup buku tamu pengunjung, klaim akun anggota baru, serta peminjaman dan pengembalian mandiri.
+3. **Modus Kiosk**: Layanan Kiosk dirancang untuk perangkat fisik di perpustakaan. Kiosk dilindungi oleh pembatasan Subnet IP (Allowlist) dan API key bersama (`X-Kiosk-Api-Key`) untuk mencegah akses tidak sah. Aplikasi kiosk (Rust) **tidak** menampilkan layar PIN — PIN hanya dipakai sekali untuk aktivasi perangkat, dan API key bersifat permanen sampai dirotasi/dicabut dari server. Layanan ini mencakup buku tamu pengunjung, klaim akun anggota baru, serta peminjaman dan pengembalian mandiri.
 4. **Alur Transaksi & QR Code**: Transaksi peminjaman di kiosk menggunakan verifikasi Member Key dinamis berbasis HMAC (kadaluarsa dalam 1 menit) atau identitas NIM/NIP/email/nomor HP anggota. Seluruh QR Code sistem (Member Key, tautan akun, dan tanda terima penyerahan berkas) dilengkapi dengan logo brand di bagian tengah dan Error Correction Level H.
 
 ---
@@ -96,6 +96,10 @@ DB_DATABASE=ruangbaca_db
 DB_USERNAME=root
 DB_PASSWORD=your_password
 
+# Proxy/CDN/Load balancer tepercaya (opsional, dipisah koma).
+# Kosong = header X-Forwarded-* diabaikan (aman bila diakses langsung).
+TRUSTED_PROXIES=
+
 # Google OAuth (Wajib untuk login/register)
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
@@ -104,15 +108,34 @@ GOOGLE_REDIRECT_URL=http://localhost:8000/auth/google/callback
 # Fonnte WhatsApp API (Untuk OTP verifikasi WhatsApp)
 FONNTE_API_URL=https://api.fonnte.com
 FONNTE_API_TOKEN=your_fonnte_token
+FONNTE_OTP_SEND_INTERVAL_SECONDS=5
 
 # Cloudflare Turnstile CAPTCHA (untuk keamanan form publik)
 TURNSTILE_SITE_KEY=your_turnstile_site_key
 TURNSTILE_SECRET_KEY=your_turnstile_secret
 
+# Similarity API (microservice ruangbaca-similarity)
+SIMILARITY_API_URL=http://localhost:8181
+SIMILARITY_API_SECRET=your_similarity_secret
+SIMILARITY_API_TIMEOUT=60
+
+# Antrean database: retry_after harus > timeout job terpanjang (300 dtk)
+DB_QUEUE_RETRY_AFTER=420
+
 # Super Admin Awal
 APP_SUPER_ADMIN_NAME="Administrator Utama"
 APP_SUPER_ADMIN_EMAIL="admin-email@gmail.com" # Ganti dengan email Google Anda untuk login awal
 ```
+
+Variabel yang mudah salah dan efeknya:
+
+| Variabel | Default | Keterangan |
+| :--- | :--- | :--- |
+| `TRUSTED_PROXIES` | kosong | Daftar IP/CIDR proxy (CDN/LB), dipisah koma, atau `*`. Dibaca dari `config('app.trusted_proxies')`; kosong berarti header `X-Forwarded-*` diabaikan sehingga IP klien tidak bisa dipalsukan. Isi hanya dengan proxy milik Anda. |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | kosong | Nama kanonik sesuai dokumentasi Cloudflare. `TURNSTILE_SECRET` lama masih dibaca sebagai fallback, tetapi jangan dipakai untuk instalasi baru. Turnstile hanya aktif bila site key **dan** secret terisi. |
+| `FONNTE_OTP_SEND_INTERVAL_SECONDS` | `5` | Jeda kirim OTP WhatsApp; berbeda dari `FONNTE_SEND_INTERVAL_SECONDS` (15) untuk notifikasi biasa. |
+| `SIMILARITY_API_TIMEOUT` | `60` | Timeout per request HTTP ke Similarity API (detik), termasuk saat polling bulk job. Nilai sama dipakai di `.env.example` dan `.env.production.example`. |
+| `DB_QUEUE_RETRY_AFTER` | `420` | Harus lebih besar dari timeout job terpanjang (`SyncSkripsiChunkToSimilarity`: 300 dtk) agar job tidak dieksekusi ganda oleh worker lain. |
 
 ### 4. Database Seeding & Akun Super Admin
 Setelah melengkapi `.env`, jalankan perintah berikut untuk mengisi database dengan data pengujian dan mendaftarkan akun Super Admin:
@@ -144,7 +167,7 @@ Tanpa langkah ini, `npm run types:check` dan navigasi IDE akan gagal karena modu
   ```bash
   composer analyse
   ```
-- **Git hooks**: Husky menjalankan lint-staged pada pre-commit (Pint untuk `*.php`, ESLint+Prettier untuk TS/TSX). Pesan commit wajib Conventional Commits dengan scope terdaftar — lihat `commitlint.config.js`.
+- **Git hooks**: Husky menjalankan lint-staged pada `pre-commit` (Pint untuk `*.php`, ESLint+Prettier untuk TS/TSX) dan commitlint pada `commit-msg`. Pesan commit wajib Conventional Commits dengan scope terdaftar — lihat `commitlint.config.js`.
 - **Parallel testing** (lebih cepat di mesin multi-core):
   ```bash
   php artisan test --parallel --compact
@@ -172,6 +195,37 @@ php artisan queue:listen
 # Frontend Vite Server saja
 npm run dev
 ```
+
+---
+
+## 🚢 Deployment Produksi
+
+Deploy produksi memakai `scripts/deploy.sh` di server (Linux, PHP-FPM `php8.4-fpm`):
+
+```bash
+scripts/deploy.sh                 # deploy origin/main terbaru
+scripts/deploy.sh v1.32.1         # deploy tag/commit tertentu
+scripts/deploy.sh --rollback      # kembali ke revisi deploy sebelumnya
+```
+
+Yang dilakukan skrip: menolak deploy bila ada perubahan lokal pada file terlacak (tanpa `git reset --hard`), mencatat revisi sebelumnya, maintenance mode, checkout revisi (tag/commit), build client + SSR, `migrate --force`, cache ulang config/route/view, `queue:restart`, reload PHP-FPM (wajib karena OPcache `validate_timestamps=Off`), lalu restart server SSR dan memverifikasi port-nya.
+
+Catatan:
+- Revisi sebelumnya disimpan di `storage/deploy/previous_revision`.
+- `--rollback` hanya mengembalikan kode; migrasi database tidak di-rollback. Restore dump database bila migrasi terakhir bersifat merusak.
+- `PHP_FPM_SERVICE` dapat diubah bila nama service berbeda; `DEPLOY_MAINTENANCE=0` melewati maintenance mode.
+- Selalu `mysqldump` sebelum deploy yang membawa migrasi.
+
+---
+
+## 📚 Dokumentasi
+
+- [README.md](README.md) - panduan instalasi, aturan bisnis, dan operasional.
+- [AGENTS.md](AGENTS.md) - catatan singkat untuk agent/developer.
+- [docs/kiosk-api-spec.md](docs/kiosk-api-spec.md) - kontrak API kiosk (**v1.0, sudah diimplementasikan**).
+- [docs/kiosk-api-status.md](docs/kiosk-api-status.md) - status implementasi dan catatan operasional API kiosk.
+- [ruangbaca-kiosk](../ruangbaca-kiosk) - aplikasi kiosk desktop (Rust + egui).
+- [ruangbaca-similarity](../ruangbaca-similarity) - microservice deteksi kemiripan (FastAPI + ChromaDB).
 
 ---
 

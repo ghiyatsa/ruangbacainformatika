@@ -22,6 +22,10 @@ class EnsureKioskNetworkIsAllowed
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if ($this->kioskNetworkGuard->allowedNetworks() === [] && app()->isProduction()) {
+            abort(403, 'Allowlist jaringan kiosk belum dikonfigurasi; akses kiosk ditolak di produksi.');
+        }
+
         abort_unless(
             $this->kioskNetworkGuard->allows($request),
             403,

@@ -1,28 +1,31 @@
-# Spesifikasi API Kiosk — untuk Aplikasi Flutter (Desktop Windows)
+# Spesifikasi API Kiosk — Kontrak v1.0
 
-> **Status:** Rancangan (untuk ditinjau sebelum implementasi)
-> **Versi dokumen:** 1.0
-> **Tanggal:** 2026-09-16
-> **Tujuan:** Memungkinkan aplikasi Flutter mandiri menggantikan halaman kiosk web, sehingga seluruh route `/kiosk` dapat dihapus dari web publik.
+> **Status:** Diimplementasikan (lihat `docs/kiosk-api-status.md`)
+> **Versi kontrak:** 1.0 (tidak ada perubahan endpoint sejak implementasi)
+> **Klien:** [ruangbaca-kiosk](../ruangbaca-kiosk) — aplikasi kiosk desktop Rust + egui
+> **Tanggal:** 2026-09-16; diperbarui 2026-12-18
+> **Tujuan:** Menyediakan API JSON agar klien kiosk mandiri menggantikan halaman kiosk web, sehingga seluruh route `/kiosk` dapat dihapus dari web publik.
+>
+> **Catatan:** dokumen ini adalah rancangan kontrak awal yang ditulis saat klien masih berupa aplikasi Flutter. Klien Flutter sudah diganti oleh `ruangbaca-kiosk` (Rust), dan kontrak endpoint di bawah tetap berlaku. Istilah "Flutter" di badan dokumen merujuk pada klien kiosk desktop tersebut.
 
 ---
 
 ## 1. Ringkasan & Prinsip
 
-Aplikasi Flutter menjadi **klien API** untuk perpustakaan. Logika bisnis **tidak diduplikasi** — Flutter memanggil endpoint yang menjalankan Action yang sudah ada (`BorrowBooksFromKiosk`, `ReturnBooksFromKiosk`, `SearchKioskBooks`).
+Klien kiosk menjadi **klien API** untuk perpustakaan. Logika bisnis **tidak diduplikasi** — klien kiosk memanggil endpoint yang menjalankan Action yang sudah ada (`BorrowBooksFromKiosk`, `ReturnBooksFromKiosk`, `SearchKioskBooks`).
 
 | Prinsip | Keterangan |
 |---|---|
 | **Tanpa sesi web** | Auth memakai *device token* jangka panjang, bukan cookie/session Laravel |
 | **Tanpa Inertia** | Respons murni JSON, tidak merender halaman |
-| **Logika bisnis di server** | Flutter tidak pernah menghitung aturan pinjam/kembali sendiri |
+| **Logika bisnis di server** | Klien kiosk tidak pernah menghitung aturan pinjam/kembali sendiri |
 | **Dua lapis auth** | (1) Network guard CIDR, (2) Device token |
 | **Idempoten aman** | Token QR sekali pakai; submit pinjam/kembali punya idempotency key |
 
 ### Alur besar
 
 ```
-Flutter (Windows)                  Laravel (server perpustakaan)
+Kiosk (Windows)                     Laravel (server perpustakaan)
    │                                    │
    │  1. POST /api/kiosk/devices/activate  (PIN + fingerprint perangkat)
    │ ─────────────────────────────────► │  → device_token (simpan di secure storage)
@@ -64,7 +67,7 @@ Flutter (Windows)                  Laravel (server perpustakaan)
 
 ### 2.2 Aktivasi perangkat
 
-PIN kiosk **tidak pernah** disimpan di Flutter. Hanya dipakai sekali untuk menukar device token.
+PIN kiosk **tidak pernah** disimpan di klien kiosk. Hanya dipakai sekali untuk menukar device token.
 
 `POST /api/kiosk/devices/activate`
 
@@ -119,7 +122,7 @@ PIN kiosk **tidak pernah** disimpan di Flutter. Hanya dipakai sekali untuk menuk
 }
 ```
 
-> `stats` bersifat opsional — boleh dihilangkan bila layar Flutter tidak menampilkan statistik.
+> `stats` bersifat opsional — boleh dihilangkan bila layar kiosk tidak menampilkan statistik.
 
 ### 2.4 Kunci perangkat
 
@@ -275,7 +278,7 @@ Alur: anggota membuka aplikasi web/mobile miliknya → dapat QR (`MK-...`, berla
 
 ### 3.6 Status Registrasi — `GET /api/kiosk/members/status`
 
-Polling setiap 3 detik oleh Flutter.
+Polling setiap 3 detik oleh klien kiosk.
 
 ```json
 {
@@ -351,8 +354,8 @@ Polling setiap 3 detik oleh Flutter.
 | Fase | Tindakan | Kiosk web |
 |---|---|---|
 | **1** | Implementasi API + test | tetap hidup |
-| **2** | Bangun app Flutter, uji di samping kiosk web | tetap hidup |
-| **3** | Ganti kiosk fisik dengan Flutter | tetap hidup (cadangan) |
+| **2** | Bangun klien kiosk (dulu Flutter, kini Rust), uji di samping kiosk web | tetap hidup |
+| **3** | Ganti kiosk fisik dengan klien kiosk | tetap hidup (cadangan) |
 | **4** | Hapus `routes/kiosk.php`, `KioskController`, komponen React kiosk | **dimatikan** |
 | **5** | Bersihkan `withoutSsr`, bundle chunk, test kiosk web | — |
 
@@ -380,7 +383,7 @@ Polling setiap 3 detik oleh Flutter.
 
 ## 8. Pertanyaan Terbuka (untuk keputusan user)
 
-1. **Jaringan Flutter** — kiosk Flutter akan berjalan di jaringan perpustakaan yang sama? Kalau ya, network guard tetap efektif. Kalau tidak, guard harus dilonggarkan (kurang aman).
-2. **App update** — bagaimana Flutter diperbarui di kiosk fisik? (manual / auto-update)
-3. **Registrasi anggota** — apakah layar ini dipakai? Kalau jarang, bisa dihilangkan dari Flutter v1 (mengurangi pekerjaan §5).
+1. **Jaringan kiosk** — kiosk akan berjalan di jaringan perpustakaan yang sama? Kalau ya, network guard tetap efektif. Kalau tidak, guard harus dilonggarkan (kurang aman).
+2. **App update** — bagaimana klien kiosk diperbarui di kiosk fisik? (manual / auto-update)
+3. **Registrasi anggota** — apakah layar ini dipakai? Kalau jarang, bisa dihilangkan dari kiosk v1 (mengurangi pekerjaan §5).
 4. **Offline** — perlu antrean saat jaringan putus, atau tolak dengan pesan jelas?

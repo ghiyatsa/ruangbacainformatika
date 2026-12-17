@@ -7,7 +7,7 @@
 ### Core Stack
 
 - Laravel 13
-- PHP 8.4
+- PHP 8.4.1+
 - Inertia.js v3 + React 19 + TypeScript
 - Tailwind CSS v4
 - Filament v5
@@ -27,6 +27,7 @@
 - type check frontend: `npm run types:check`
 - lint frontend: `npm run lint:check`
 - format PHP: `vendor/bin/pint --dirty --format agent`
+- analisis statis PHP: `composer analyse` (PHPStan/Larastan level 5)
 
 ### Important Business Rules
 
@@ -50,7 +51,10 @@
 
 ### Documentation In Repo
 
-- contributor-facing overview: `README.md` (termasuk panduan instalasi, aturan bisnis, dan operasional harian)
+- contributor-facing overview: `README.md` (termasuk panduan instalasi, aturan bisnis, operasional harian, dan deployment)
+- kiosk API contract: `docs/kiosk-api-spec.md` (kontrak v1.0, sudah diimplementasikan)
+- kiosk API status & catatan operasional: `docs/kiosk-api-status.md`
+- sibling repos: `../ruangbaca-kiosk` (klien kiosk Rust + egui), `../ruangbaca-similarity` (FastAPI + ChromaDB)
 
 ### Working Preferences For This Repo
 
@@ -71,7 +75,7 @@ The Laravel Boost guidelines are specifically curated by Laravel maintainers for
 
 This application is a Laravel application and its main Laravel ecosystems package & versions are below. You are an expert with them all. Ensure you abide by these specific packages & versions.
 
-- php - 8.4
+- php - 8.4.1
 - filament/filament (FILAMENT) - v5
 - inertiajs/inertia-laravel (INERTIA_LARAVEL) - v3
 - laravel/fortify (FORTIFY) - v1

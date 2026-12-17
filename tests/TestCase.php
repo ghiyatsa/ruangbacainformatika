@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 
 /**
  * @mixin BaseTestCase
@@ -16,5 +17,14 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
  */
 abstract class TestCase extends BaseTestCase
 {
-    //
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Test tidak boleh memanggil jaringan sungguhan. Saat internet mati,
+        // request nyata dapat menggantung lama (connect timeout + retry) dan
+        // membuat seluruh suite tampak hang tanpa output. Test yang memang
+        // butuh respons HTTP wajib mendaftarkan Http::fake().
+        Http::preventStrayRequests();
+    }
 }
