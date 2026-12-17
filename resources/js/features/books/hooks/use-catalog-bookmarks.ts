@@ -6,11 +6,7 @@ const BOOKMARK_STORAGE_KEY = 'ruangbaca:bookmarks';
 const BOOKMARK_EVENT_NAME = 'ruangbaca:bookmarks:changed';
 
 export type CatalogBookmarkType =
-    | 'book'
-    | 'skripsi'
-    | 'thesis'
-    | 'internship_report'
-    | 'post';
+    'book' | 'skripsi' | 'thesis' | 'internship_report' | 'post';
 
 export interface CatalogBookmarkRecord {
     catalogType: CatalogBookmarkType;

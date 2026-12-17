@@ -105,9 +105,7 @@ export function HeaderActions({
                                     name={auth.user.name}
                                     avatar={
                                         auth.user.avatar as
-                                            | string
-                                            | null
-                                            | undefined
+                                            string | null | undefined
                                     }
                                 />
                             </button>
