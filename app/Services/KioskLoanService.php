@@ -63,17 +63,22 @@ class KioskLoanService
             ]);
         }
 
-        $loanLimit = $this->loanMaxBooks();
-        $activeLoanCount = $this->activeLoanCount($member);
-        $requestCount = count($bookIds);
-
-        if (($activeLoanCount + $requestCount) > $loanLimit) {
-            throw ValidationException::withMessages([
-                'book_ids' => "Member ini hanya boleh memiliki maksimal {$loanLimit} buku yang sedang dipinjam. Anda saat ini memiliki {$activeLoanCount} pinjaman aktif.",
-            ]);
-        }
-
         $loan = DB::transaction(function () use ($member, $bookIds): Loan {
+            // Kunci baris anggota agar dua permintaan kiosk bersamaan tidak
+            // sama-sama lolos batas pinjam (hitung + cek harus atomik dengan
+            // pembuatan loan).
+            $member = User::query()->lockForUpdate()->findOrFail($member->getKey());
+
+            $loanLimit = $this->loanMaxBooks();
+            $activeLoanCount = $this->activeLoanCount($member);
+            $requestCount = count($bookIds);
+
+            if (($activeLoanCount + $requestCount) > $loanLimit) {
+                throw ValidationException::withMessages([
+                    'book_ids' => "Member ini hanya boleh memiliki maksimal {$loanLimit} buku yang sedang dipinjam. Anda saat ini memiliki {$activeLoanCount} pinjaman aktif.",
+                ]);
+            }
+
             $borrowedAt = now();
 
             // Ambil semua buku sekaligus agar tidak ada query per-iterasi.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\User;
+use App\Services\Borrowing\LoanTokenService;
 use App\Support\QrCodeWithLogo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class KioskBorrowVerificationService
@@ -17,9 +17,11 @@ class KioskBorrowVerificationService
 
     public const SHORT_TOKEN_PREFIX = 'MK-';
 
-    protected const OPAQUE_TOKEN_LENGTH = 48;
-
     protected const EXPIRY_MINUTES = 1;
+
+    public function __construct(
+        protected LoanTokenService $loanTokenService,
+    ) {}
 
     /**
      * @return array{payload: string, qr_svg: string, expires_at: CarbonImmutable}
@@ -169,47 +171,12 @@ class KioskBorrowVerificationService
 
     protected function extractToken(string $payload): ?string
     {
-        $normalized = Str::of($payload)->trim()->toString();
-
-        if ($normalized === '') {
-            return null;
-        }
-
-        if ($this->isReadableToken($normalized)) {
-            return $normalized;
-        }
-
-        if (filter_var($normalized, FILTER_VALIDATE_URL) !== false) {
-            $query = parse_url($normalized, PHP_URL_QUERY);
-
-            if (! is_string($query)) {
-                return null;
-            }
-
-            parse_str($query, $queryParams);
-
-            $token = $queryParams['token'] ?? null;
-
-            return is_string($token) && $this->isReadableToken($token)
-                ? $token
-                : null;
-        }
-
-        return null;
+        return $this->loanTokenService->extract($payload, [self::TOKEN_PREFIX, self::SHORT_TOKEN_PREFIX]);
     }
 
     protected function makeToken(): string
     {
-        return self::SHORT_TOKEN_PREFIX.Str::random(self::OPAQUE_TOKEN_LENGTH);
-    }
-
-    protected function isReadableToken(string $token): bool
-    {
-        if (Str::startsWith($token, [self::TOKEN_PREFIX, self::SHORT_TOKEN_PREFIX])) {
-            return true;
-        }
-
-        return preg_match('/\A[A-Za-z0-9]{80,160}\z/', $token) === 1;
+        return $this->loanTokenService->make(self::SHORT_TOKEN_PREFIX);
     }
 
     protected function generateQrSvg(string $payload): string
