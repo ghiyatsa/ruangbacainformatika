@@ -104,6 +104,20 @@ class GoogleController extends Controller
             }
 
             $googleUser = $this->googleProvider(request())->user();
+
+            // Selaraskan dengan jalur One Tap (GoogleIdTokenVerifier) yang
+            // menolak email belum terverifikasi. Bila Google tidak mengirim
+            // flag ini, pertahankan perilaku lama.
+            $emailVerified = $googleUser->user['email_verified']
+                ?? $googleUser->user['verified_email']
+                ?? null;
+
+            if ($emailVerified !== null && filter_var($emailVerified, FILTER_VALIDATE_BOOL) === false) {
+                throw ValidationException::withMessages([
+                    'email' => 'Email akun Google Anda belum terverifikasi.',
+                ]);
+            }
+
             $email = $this->resolveGoogleAccount->execute($googleUser->getEmail());
 
             $redirectResponse = $this->authenticateGoogleIdentity->execute(
@@ -211,7 +225,10 @@ class GoogleController extends Controller
         if ($provider instanceof AbstractProvider) {
             $provider->setRequest($request)
                 ->setHttpClient(new Client([
-                    'proxy' => null,
+                    // Matikan proxy dari environment (HTTP_PROXY/HTTPS_PROXY)
+                    // untuk panggilan verifikasi Google. Guzzle 8 menolak null,
+                    // jadi pakai array skema kosong.
+                    'proxy' => ['http' => null, 'https' => null],
                 ]));
         }
 

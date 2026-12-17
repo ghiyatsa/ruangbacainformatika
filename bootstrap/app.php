@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\ConfigureTrustedProxies;
 use App\Http\Middleware\EnsureKioskDeviceTokenIsValid;
 use App\Http\Middleware\EnsureKioskNetworkIsAllowed;
 use App\Http\Middleware\EnsureKioskRequestIsIdempotent;
@@ -26,12 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Hanya percayai proxy yang benar-benar ada (CDN/LB). Default aman:
         // tanpa TRUSTED_PROXIES, header X-Forwarded-For diabaikan sehingga
         // rate limit per-IP & log tidak bisa dipalsukan.
-        $trustedProxies = env('TRUSTED_PROXIES');
-        $middleware->trustProxies(
-            at: filled($trustedProxies)
-                ? (strtolower($trustedProxies) === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)))
-                : null,
-        );
+        //
+        // Konfigurasi dilakukan di ConfigureTrustedProxies saat request
+        // berjalan: closure ini dieksekusi sebelum config dimuat, sehingga
+        // env()/config() tidak dapat diandalkan di sini.
+        $middleware->append(ConfigureTrustedProxies::class);
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->redirectUsersTo(function (Request $request): string {
             $user = $request->user();

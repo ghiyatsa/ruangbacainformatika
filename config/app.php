@@ -127,6 +127,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Daftar proxy/CDN/load balancer yang boleh meneruskan header
+    | X-Forwarded-*. Dipisah koma atau "*" untuk mempercayai semua.
+    | Dibaca di bootstrap/app.php; jangan panggil env() langsung dari sana
+    | karena nilainya hilang saat konfigurasi di-cache di produksi.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'super_admin' => [
         'name' => env('APP_SUPER_ADMIN_NAME', 'Super Admin'),
         'email' => env('APP_SUPER_ADMIN_EMAIL', 'admin@example.com'),

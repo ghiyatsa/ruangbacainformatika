@@ -54,7 +54,6 @@ return [
         'otp_send_interval_seconds' => env('FONNTE_OTP_SEND_INTERVAL_SECONDS', 5),
         'failure_pause_threshold' => env('FONNTE_FAILURE_PAUSE_THRESHOLD', 5),
         'failure_pause_window_minutes' => env('FONNTE_FAILURE_PAUSE_WINDOW_MINUTES', 15),
-        'daily_limit' => env('FONNTE_DAILY_LIMIT', 10),
     ],
 
     'huggingface' => [
@@ -63,7 +62,10 @@ return [
 
     'turnstile' => [
         'key' => env('TURNSTILE_SITE_KEY'),
-        'secret' => env('TURNSTILE_SECRET'),
+        // Nama kanonik: TURNSTILE_SECRET_KEY (sesuai dokumentasi Cloudflare).
+        // TURNSTILE_SECRET dipertahankan sebagai fallback agar deployment lama
+        // tidak langsung kehilangan CAPTCHA saat nama env diperbaiki.
+        'secret' => env('TURNSTILE_SECRET_KEY', env('TURNSTILE_SECRET')),
     ],
 
 ];
