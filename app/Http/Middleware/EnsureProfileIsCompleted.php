@@ -23,10 +23,6 @@ class EnsureProfileIsCompleted
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('loans/request*')) {
-            return $next($request);
-        }
-
         $user = $request->user();
 
         if ($user instanceof User && $this->authenticationRedirector->requiresProfileCompletion($user, allowSkipped: false)) {

@@ -8,6 +8,7 @@ use App\Http\Requests\StorePostCommentRequest;
 use App\Models\Post;
 use App\Models\PostComment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -71,6 +72,8 @@ class PostCommentController extends Controller
             'reply_to_comment_id' => $replyToCommentId,
         ]);
 
+        $this->invalidateCommentCache($post->id);
+
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => 'Komentar Anda berhasil dikirim.',
@@ -86,8 +89,22 @@ class PostCommentController extends Controller
     {
         Gate::authorize('delete', $comment);
 
+        $postId = $comment->post_id;
         $comment->delete();
+        $this->invalidateCommentCache($postId);
 
         return back();
+    }
+
+    /**
+     * Naikkan versi cache komentar agar halaman artikel tidak menyajikan
+     * daftar komentar lama sampai TTL 10 menit habis.
+     */
+    protected function invalidateCommentCache(int $postId): void
+    {
+        Cache::forever(
+            "post_comments_version_{$postId}",
+            (int) Cache::get("post_comments_version_{$postId}", 0) + 1,
+        );
     }
 }

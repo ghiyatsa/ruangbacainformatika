@@ -79,7 +79,9 @@ class PostController extends Controller
                     [
                         'commentsCount' => $post->comments_count,
                         'comments' => Inertia::defer(function () use ($post, $commentsPage) {
-                            return Cache::remember("post_comments_{$post->id}_page_{$commentsPage}", now()->addMinutes(10), function () use ($post, $commentsPage) {
+                            $commentsVersion = (int) Cache::get("post_comments_version_{$post->id}", 0);
+
+                            return Cache::remember("post_comments_{$post->id}_v{$commentsVersion}_page_{$commentsPage}", now()->addMinutes(10), function () use ($post, $commentsPage) {
                                 $commentsQuery = $post->comments()
                                     ->whereNull('parent_id')
                                     ->with(['user', 'replies.user', 'replies.replyToComment.user'])

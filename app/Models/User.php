@@ -169,10 +169,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function identityNumber(): ?string
     {
-        if (filled($this->student_id)) {
-            return $this->student_id;
-        }
-
         if ($this->email && app(CampusEmail::class)->isMahasiswaEmail($this->email)) {
             return app(CampusEmail::class)->extractIdentityNumber($this->email);
         }

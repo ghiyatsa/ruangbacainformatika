@@ -24,6 +24,12 @@ class SuperAdminSeeder extends Seeder
         $whatsapp = (string) config('app.super_admin.whatsapp');
         $address = (string) config('app.super_admin.address');
 
+        if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $this->command?->warn('APP_SUPER_ADMIN_EMAIL kosong/tidak valid; seeder super admin dilewati.');
+
+            return;
+        }
+
         $user = User::query()->updateOrCreate(
             ['email' => $email],
             [
