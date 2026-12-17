@@ -34,7 +34,7 @@
 - akses pinjam tidak otomatis aktif hanya karena user berhasil login
 - hak pinjam aktif jika user memenuhi seluruh syarat bisnis: email eligible, profil lengkap, WhatsApp terverifikasi, approval yang sesuai, dan role `member`
 - admin atau staff boleh mengakses panel admin, tetapi tidak otomatis mengikuti flow member
-- kiosk dapat dibatasi PIN dan allowlist IP/subnet
+- kiosk API dibatasi allowlist IP/subnet dan API key/device token; PIN hanya dipakai sekali saat aktivasi perangkat (tidak ada layar PIN di aplikasi kiosk)
 - alur borrow dan return memakai draft QR yang dikonsumsi di kiosk atau petugas
 
 ### High-Impact Files
@@ -45,7 +45,7 @@
 - login Google: `app/Http/Controllers/Auth/GoogleController.php`
 - verifikasi WhatsApp: `app/Http/Controllers/Auth/WhatsAppVerificationController.php`, `app/Services/WhatsAppOtpService.php`
 - loan flow: `app/Services/LoanDraftService.php`, `app/Http/Controllers/LoanRequestController.php`, `app/Http/Controllers/LoanHistoryController.php`
-- kiosk API (klien Flutter desktop, bukan UI web): `routes/api.php`, `app/Http/Controllers/Api/Kiosk/KioskApiController.php`, `app/Services/MemberRegistrationClaimService.php`
+- kiosk API (klien kiosk desktop Rust, bukan UI web): `routes/api.php`, `app/Http/Controllers/Api/Kiosk/KioskApiController.php`, `app/Services/MemberRegistrationClaimService.php`
 - admin panel: `app/Providers/Filament/AdminPanelProvider.php`, `app/Filament/Pages`, `app/Filament/Resources`
 
 ### Documentation In Repo
@@ -71,7 +71,7 @@ The Laravel Boost guidelines are specifically curated by Laravel maintainers for
 
 This application is a Laravel application and its main Laravel ecosystems package & versions are below. You are an expert with them all. Ensure you abide by these specific packages & versions.
 
-- php - 8.3
+- php - 8.4
 - filament/filament (FILAMENT) - v5
 - inertiajs/inertia-laravel (INERTIA_LARAVEL) - v3
 - laravel/fortify (FORTIFY) - v1

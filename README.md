@@ -17,7 +17,7 @@ Aplikasi ini dirancang dengan arsitektur modern untuk mendukung kebutuhan akadem
 
 - **🔍 Katalog Publik & Pencarian Pintar**: Modul pencarian cepat dan komprehensif untuk buku cetak dan karya ilmiah (Skripsi, Tesis, Laporan Magang).
 - **🔑 Google Authentication & Single Sign-On**: Registrasi dan login aman menggunakan Google Account terverifikasi.
-- **📱 Layanan Mandiri (Self-Service Kiosk)**: aplikasi desktop (Flutter) untuk perangkat fisik di perpustakaan, terhubung ke API `/api/kiosk/*`.
+- **📱 Layanan Mandiri (Self-Service Kiosk)**: aplikasi desktop (Rust) untuk perangkat fisik di perpustakaan, terhubung ke API `/api/kiosk/*`.
   - Pencatatan buku kunjungan harian pengunjung.
   - Klaim dan cetak kartu anggota.
   - Peminjaman dan pengembalian mandiri berbasis pemindaian QR Code.
@@ -58,7 +58,7 @@ Untuk memastikan kelancaran pengembangan, harap pahami beberapa aturan alur bisn
    - Melakukan verifikasi nomor WhatsApp menggunakan OTP.
    - Mendapatkan persetujuan (approval) dari admin/petugas.
    - Memiliki role `member`.
-3. **Modus Kiosk**: Layanan Kiosk dirancang untuk perangkat fisik di perpustakaan. Kiosk dilindungi oleh pembatasan Subnet IP (Allowlist) dan API key bersama (`X-Kiosk-Api-Key`) untuk mencegah akses tidak sah. Aplikasi Flutter **tidak** menampilkan layar PIN — API key bersifat permanen sampai dirotasi/dicabut dari server. Layanan ini mencakup buku tamu pengunjung, klaim akun anggota baru, serta peminjaman dan pengembalian mandiri.
+3. **Modus Kiosk**: Layanan Kiosk dirancang untuk perangkat fisik di perpustakaan. Kiosk dilindungi oleh pembatasan Subnet IP (Allowlist) dan API key bersama (`X-Kiosk-Api-Key`) untuk mencegah akses tidak sah. Aplikasi kiosk (Rust) **tidak** menampilkan layar PIN — API key bersifat permanen sampai dirotasi/dicabut dari server. Layanan ini mencakup buku tamu pengunjung, klaim akun anggota baru, serta peminjaman dan pengembalian mandiri.
 4. **Alur Transaksi & QR Code**: Transaksi peminjaman di kiosk menggunakan verifikasi Member Key dinamis berbasis HMAC (kadaluarsa dalam 1 menit) atau identitas NIM/NIP/email/nomor HP anggota. Seluruh QR Code sistem (Member Key, tautan akun, dan tanda terima penyerahan berkas) dilengkapi dengan logo brand di bagian tengah dan Error Correction Level H.
 
 ---
@@ -69,7 +69,7 @@ Ikuti langkah-langkah di bawah ini untuk menyiapkan lingkungan pengembangan loka
 
 ### 1. Prasyarat Sistem
 Pastikan perangkat Anda sudah terinstal:
-- **PHP >= 8.4**
+- **PHP >= 8.4.1**
 - **Composer** (untuk dependensi PHP)
 - **Node.js >= 24** & **NPM** (untuk dependensi frontend)
 - **MySQL** / MariaDB database server
@@ -107,7 +107,7 @@ FONNTE_API_TOKEN=your_fonnte_token
 
 # Cloudflare Turnstile CAPTCHA (untuk keamanan form publik)
 TURNSTILE_SITE_KEY=your_turnstile_site_key
-TURNSTILE_SECRET=your_turnstile_secret
+TURNSTILE_SECRET_KEY=your_turnstile_secret
 
 # Super Admin Awal
 APP_SUPER_ADMIN_NAME="Administrator Utama"
@@ -140,7 +140,7 @@ Tanpa langkah ini, `npm run types:check` dan navigasi IDE akan gagal karena modu
   ```bash
   composer ci:check
   ```
-- **Static analysis PHP (PHPStan/Larastan level 4)**:
+- **Static analysis PHP (PHPStan/Larastan level 5)**:
   ```bash
   composer analyse
   ```
@@ -196,8 +196,8 @@ Perintah yang umum dibutuhkan pengelola setelah aplikasi berjalan:
 | :--- | :--- |
 | `php artisan skripsi:sync --reset` | Reindex penuh semua karya ilmiah ke Similarity API |
 | `php artisan similarity:clear-cache` | Kosongkan cache hasil pengecekan kemiripan (dipanggil otomatis tiap sync) |
-| `php artisan kiosk:api-key show\|generate\|revoke` | Kelola API key kiosk (`X-Kiosk-Api-Key`) untuk aplikasi Flutter |
-| `php artisan queue:listen` / Horizon | Memproses antrean (sinkronisasi similarity, notifikasi, dsb.) |
+| `php artisan kiosk:api-key show\|generate\|revoke` | Kelola API key kiosk (`X-Kiosk-Api-Key`) untuk aplikasi kiosk |
+| `php artisan queue:listen` | Memproses antrean (sinkronisasi similarity, notifikasi, dsb.) |
 | `php artisan schedule:work` | Menjalankan task terjadwal (lokal); di produksi gunakan cron `schedule:run` |
 
 > [!NOTE]

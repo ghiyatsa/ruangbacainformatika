@@ -52,5 +52,8 @@ jobs:
       - name: Run Pint Check
         run: composer lint:check
 
+      - name: Run Composer Security Audit
+        run: composer audit --locked
+
       - name: Run Larastan Static Analysis
         run: vendor/bin/phpstan analyse --no-progress
