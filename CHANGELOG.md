@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.33.0](https://github.com/ghiyatsa/ruangbacainformatika/compare/v1.32.1...v1.33.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** halaman maintenance mode seragam dengan error page lain ([f291400](https://github.com/ghiyatsa/ruangbacainformatika/commit/f2914004b7f6f3101223a15c93a1b9e39202a7ac))
+* **ui:** syntax highlight dan tombol salin pada blok kode artikel ([97c0228](https://github.com/ghiyatsa/ruangbacainformatika/commit/97c022854837d84237a9c49ffbc2d2571483dcc1))
+
+
+### Bug Fixes
+
+* **ui:** perbaiki render artikel, sanitasi, dan halaman maintenance ([#122](https://github.com/ghiyatsa/ruangbacainformatika/issues/122)) ([76c8142](https://github.com/ghiyatsa/ruangbacainformatika/commit/76c8142b9c2b798fe6b6d04e1aa9fc488360063c))
+* **ui:** perbaiki render artikel, sanitasi, dan payload daftar ([61366ef](https://github.com/ghiyatsa/ruangbacainformatika/commit/61366efae38ec8a8e83536d8a440963a54818583))
+
 ## [1.32.1](https://github.com/ghiyatsa/ruangbacainformatika/compare/v1.32.0...v1.32.1) (2026-09-19)
 
 
